@@ -65,3 +65,13 @@ TOKEN SECURITY
 LIMIT
 - The browser request still requires VPLINK to permit CORS. If VPLINK blocks browser-origin requests, a static GitHub Pages site cannot bypass that; a backend proxy is required.
 - This project shortens the destination URL. It does not independently generate or verify license token/device hash values.
+
+FIREBASE ACCOUNT GENERATION UPDATE
+- firebase-config.js connects this page to Firebase project developer-70f89.
+- When key.html opens, key.js generates a unique username and password.
+- The account is saved under Realtime Database path: firebase/{username}.
+- Saved fields: username, password, status, createdBy, creditUsed, access, device.
+- Username and password are then displayed with separate COPY buttons.
+- Firebase Realtime Database rules must permit this page to read/check and write under /firebase. Do not enable unrestricted public database access for production.
+- This browser-side implementation is not a secure credential-issuing backend: the Firebase web config is public, and database rules must protect writes. For strong anti-abuse/security, credential creation should be moved to a trusted server/Cloud Function.
+- If your Android login app expects additional required fields (for example rgtime or validity), those must match the exact format used by that app before relying on these generated accounts.

@@ -20,25 +20,28 @@
 
     <section class="hero key-hero">
       <div class="hero-tag"><span class="pulse"></span> LICENSE DELIVERY</div>
-      <h1>YOUR <em>LICENSE</em><br>DETAILS</h1>
-      <p class="subtitle">Your gateway parameters are shown below.</p>
+      <h1>YOUR <em>LOGIN</em><br>DETAILS</h1>
+      <p class="subtitle">Your account credentials have been generated.</p>
     </section>
 
     <section class="panel-card">
       <div class="card-heading">
-        <div><span class="section-kicker">ACCESS INFORMATION</span><h2>License Details</h2></div>
+        <div><span class="section-kicker">ACCESS INFORMATION</span><h2>Your Account</h2></div>
         <span class="step">02 / 02</span>
       </div>
-      <div id="missing" class="notice" hidden>License parameters were not found in this link. Please return to the Get Key page.</div>
-      <div class="data-row"><span>STATUS</span><b class="status-value">LINK RECEIVED</b></div>
-      <div class="data-row"><span>TOKEN</span><code id="tokenValue">Not provided</code><button class="copy-btn" data-copy="tokenValue">COPY</button></div>
-      <div class="data-row"><span>DEVICE HASH</span><code id="dhValue">Not provided</code><button class="copy-btn" data-copy="dhValue">COPY</button></div>
-      <p class="status" id="copyStatus" role="status">Keep these details private.</p>
+
+      <div id="loadingState" class="notice">Generating your account. Please wait...</div>
+      <div id="errorState" class="notice" hidden></div>
+      <div id="credentialBox" hidden>
+        <div class="data-row"><span>USERNAME</span><code id="usernameValue">Loading...</code><button class="copy-btn" data-copy="usernameValue" type="button">COPY</button></div>
+        <div class="data-row"><span>PASSWORD</span><code id="passwordValue">Loading...</code><button class="copy-btn" data-copy="passwordValue" type="button">COPY</button></div>
+        <p class="status" id="copyStatus" role="status">Save your username and password safely.</p>
+      </div>
       <a class="secondary-btn" href="index.html">← BACK TO GATEWAY</a>
     </section>
 
     <footer><p>SECURED BY <b>BILAL GAMING FF</b></p><small>© <span id="year"></span> All rights reserved.</small></footer>
   </main>
-  <script src="key.js"></script>
+  <script type="module" src="key.js"></script>
 </body>
 </html>
