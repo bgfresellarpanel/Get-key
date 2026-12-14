@@ -51,3 +51,17 @@ IMPORTANT
 - Your VPLINK API token is present in config.js because it was present in the ZIP you supplied. On GitHub Pages, this token is public and can be copied by anyone. Regenerate/rotate it in VPLINK and understand that any replacement placed in public config.js will also be public.
 - The browser fetch request will work only if VPLINK permits cross-origin browser requests (CORS). If VPLINK blocks CORS, GitHub Pages alone cannot fix it; a backend/proxy is required.
 - VPLINK URL shortening does not generate a license token or device hash. key.html only displays token and dh if another trusted system supplies them in its URL. This static project does not generate or validate licenses.
+
+
+BUTTON FIX
+- The previous app.js contained an invalid JavaScript regular expression. That syntax error prevented the entire script from loading, so the click handler was never registered. It is replaced with safe URL parsing.
+- Added checks for missing button/status elements, missing token, missing/invalid destination, HTTP errors, invalid JSON, API errors, and invalid shortened URLs.
+- Visible status text is updated for each failure case.
+
+TOKEN SECURITY
+- The previously embedded VPLINK API token has been replaced with a placeholder in this ZIP. It was exposed in a public client-side file and should be rotated in the VPLINK account.
+- Add the newly generated token to config.js before publishing. Any token placed in a public GitHub Pages JavaScript file is visible to visitors.
+
+LIMIT
+- The browser request still requires VPLINK to permit CORS. If VPLINK blocks browser-origin requests, a static GitHub Pages site cannot bypass that; a backend proxy is required.
+- This project shortens the destination URL. It does not independently generate or verify license token/device hash values.
