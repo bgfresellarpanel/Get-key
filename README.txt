@@ -75,3 +75,22 @@ FIREBASE ACCOUNT GENERATION UPDATE
 - Firebase Realtime Database rules must permit this page to read/check and write under /firebase. Do not enable unrestricted public database access for production.
 - This browser-side implementation is not a secure credential-issuing backend: the Firebase web config is public, and database rules must protect writes. For strong anti-abuse/security, credential creation should be moved to a trusted server/Cloud Function.
 - If your Android login app expects additional required fields (for example rgtime or validity), those must match the exact format used by that app before relying on these generated accounts.
+
+
+ADMIN PANEL METHOD MATCH
+- key.js now uses the same Realtime Database path as admin.html:
+  AllUserInformation/{username}
+- It checks the generated username with get(userRef) before writing.
+- It uses set(userRef, {...}) only when the username does not already exist.
+- The record fields follow admin.html: username, password, status, validity,
+  access, device, rgtime, creditUsed, createdBy, createdByEmail, contactLink.
+- The gateway advertises 24 HOURS, so creditUsed is set to 1 day, matching
+  admin.html's hours-to-days calculation (24 hours / 24 = 1).
+- createdBy, createdByEmail and contactLink are website defaults because
+  admin.html normally obtains those values from an authenticated Admin/Reseller
+  session and BgfUpdateInformation/Reseller_Profiles/{email_with_dots_replaced}.
+  The public gateway has no such signed-in Admin session.
+- Credentials are displayed only after Firebase set() completes successfully.
+- The page still requires Firebase Realtime Database Rules that permit the
+  required read/check and write operations. Do not make the entire database
+  publicly readable/writable for production use.

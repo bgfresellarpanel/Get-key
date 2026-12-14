@@ -14,83 +14,122 @@ import { ref, get, set } from "https://www.gstatic.com/firebasejs/11.9.1/firebas
 
   if (year) year.textContent = new Date().getFullYear();
 
+  // Generate credentials using the browser's cryptographically secure RNG.
   function randomText(length, chars) {
     const values = new Uint32Array(length);
     crypto.getRandomValues(values);
-    let output = "";
-    for (let i = 0; i < length; i++) output += chars[values[i] % chars.length];
-    return output;
+
+    let result = "";
+    for (let i = 0; i < length; i++) {
+      result += chars[values[i] % chars.length];
+    }
+    return result;
   }
 
-  function createUsername() {
+  function generateUsername() {
     return "BGF" + randomText(8, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
   }
 
-  function createPassword() {
-    return randomText(14, "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%");
+  function generatePassword() {
+    return randomText(
+      14,
+      "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789/&$"
+    );
   }
 
-  async function generateAndSaveAccount() {
+  async function createUserLikeAdminPanel() {
     try {
-      if (!window.crypto || !crypto.getRandomValues) {
-        throw new Error("Secure random generator is not supported by this browser.");
+      if (!window.crypto || typeof crypto.getRandomValues !== "function") {
+        throw new Error("Secure random generation is not supported in this browser.");
       }
 
-      let username = "";
-      let password = "";
-      let saved = false;
+      let username;
+      let password;
+      let userSaved = false;
 
-      // Retry if a randomly generated username already exists.
-      for (let attempt = 0; attempt < 8; attempt++) {
-        username = createUsername();
-        password = createPassword();
-        const accountRef = ref(db, "firebase/" + username);
-        const existing = await get(accountRef);
-        if (!existing.exists()) {
-          await set(accountRef, {
-            username: username,
-            password: password,
-            status: "active",
-            createdBy: "Owner Bellal",
-            creditUsed: 0,
-            access: "1",
-            device: ""
-          });
-          saved = true;
-          break;
+      // Same database location and duplicate-check flow as admin.html.
+      for (let attempt = 0; attempt < 10; attempt++) {
+        username = generateUsername();
+        password = generatePassword();
+
+        const userRef = ref(db, `AllUserInformation/${username}`);
+
+        // Same check used by Admin Panel before set().
+        const existingUser = await get(userRef);
+
+        if (existingUser.exists()) {
+          continue;
         }
+
+        // Match the Admin Panel's record fields and types.
+        // 24 hours = 1 day in the Admin Panel's creditUsed calculation.
+        await set(userRef, {
+          username,
+          password,
+          status: "active",
+          validity: "null",
+          access: "1",
+          device: "null",
+          rgtime: "null",
+          creditUsed: 1,
+          createdBy: "Owner Bilal",
+          createdByEmail: "null",
+          contactLink: "https://t.me/BilalGamingff"
+        });
+
+        userSaved = true;
+        break;
       }
 
-      if (!saved) throw new Error("Could not create a unique username. Please reload the page.");
+      if (!userSaved) {
+        throw new Error("Could not create a unique username. Please reload and try again.");
+      }
 
+      // Show credentials only after Firebase confirms the write.
       usernameValue.textContent = username;
       passwordValue.textContent = password;
       loadingState.hidden = true;
       credentialBox.hidden = false;
     } catch (error) {
-      console.error("Firebase account creation failed:", error);
+      console.error("Firebase user creation failed:", error);
+
       loadingState.hidden = true;
       errorState.hidden = false;
-      errorState.textContent = "Account creation failed: " +
-        (error && error.message ? error.message : "Firebase connection or database permission error.");
+
+      const permissionError =
+        error?.code === "PERMISSION_DENIED" ||
+        error?.code === "permission-denied";
+
+      errorState.textContent = permissionError
+        ? "Firebase permission denied. Check Realtime Database Rules for AllUserInformation."
+        : "Account creation failed: " +
+          (error?.message || "Check Firebase connection and Database Rules.");
     }
   }
 
+  // Copy buttons.
   document.querySelectorAll("[data-copy]").forEach(button => {
     button.addEventListener("click", async () => {
-      const element = document.getElementById(button.dataset.copy);
-      const value = element ? element.textContent : "";
+      const target = document.getElementById(button.dataset.copy);
+      const value = target ? target.textContent.trim() : "";
+
       if (!value || value === "Loading...") return;
+
       try {
         await navigator.clipboard.writeText(value);
-        copyStatus.textContent = button.dataset.copy === "usernameValue"
-          ? "Username copied successfully."
-          : "Password copied successfully.";
-      } catch (_) {
-        copyStatus.textContent = "Copy was blocked. Select and copy the text manually.";
+        if (copyStatus) {
+          copyStatus.textContent =
+            button.dataset.copy === "usernameValue"
+              ? "Username copied successfully."
+              : "Password copied successfully.";
+        }
+      } catch (error) {
+        if (copyStatus) {
+          copyStatus.textContent = "Copy was blocked. Select and copy the text manually.";
+        }
       }
     });
   });
 
-  generateAndSaveAccount();
+  createUserLikeAdminPanel();
 })();
