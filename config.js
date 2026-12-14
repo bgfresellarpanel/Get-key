@@ -11,7 +11,7 @@ window.APP_CONFIG = {
 
   // Replace with your final license destination page on GitHub Pages.
   // Example: https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/key.html
-  FINAL_DESTINATION_URL: new URL("key.html", window.location.href).href,
+  FINAL_DESTINATION_URL: new URL("https://t.me/BilalGamingff", window.location.href).href,
 
   TELEGRAM_CHANNEL_URL: "https://t.me/BilalGamingff"
 };

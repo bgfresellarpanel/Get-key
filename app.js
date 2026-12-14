@@ -9,7 +9,7 @@
   button.addEventListener("click", async () => {
     const apiToken = (config.VPLINK_API_TOKEN || "").trim();
     if (!apiToken || apiToken === "dbd2445fae6fc4e0ea1c4c10d963a78eed06e03d") {
-      status.textContent = "VPLINK API token is not configured in config.js.";
+      status.textContent = "VPLINK API token is not configured.";
       return;
     }
     button.disabled = true;
