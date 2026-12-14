@@ -39,3 +39,15 @@ FINAL UPDATE
 - VPLINK's URL-shortening API only shortens the destination URL. It does not create license token/device hash values.
 - key.html/key.js display token and dh only if another system sends those parameters in the destination URL. This static site does not generate or validate them.
 - The API token in config.js is exposed to every visitor because GitHub Pages is public static hosting.
+
+
+CORRECTIONS IN THIS BUILD
+- Fixed the VPLINK token check: a configured token is no longer rejected by a hard-coded comparison.
+- Corrected FINAL_DESTINATION_URL to this GitHub Pages site's key.html page, not the Telegram channel.
+- Panel remains fixed to BILAL GAMING FF; the user does not need to select it.
+- Added clearer handling for invalid/non-JSON VPLINK responses and invalid shortened URLs.
+
+IMPORTANT
+- Your VPLINK API token is present in config.js because it was present in the ZIP you supplied. On GitHub Pages, this token is public and can be copied by anyone. Regenerate/rotate it in VPLINK and understand that any replacement placed in public config.js will also be public.
+- The browser fetch request will work only if VPLINK permits cross-origin browser requests (CORS). If VPLINK blocks CORS, GitHub Pages alone cannot fix it; a backend/proxy is required.
+- VPLINK URL shortening does not generate a license token or device hash. key.html only displays token and dh if another trusted system supplies them in its URL. This static project does not generate or validate licenses.

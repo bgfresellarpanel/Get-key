@@ -20,10 +20,17 @@
         "&url=" + encodeURIComponent(destination);
       const response = await fetch(apiUrl, { method: "GET" });
       if (!response.ok) throw new Error("VPLINK HTTP " + response.status);
-      const result = await response.json();
+      let result;
+      try {
+        result = await response.json();
+      } catch (_) {
+        throw new Error("VPLINK returned an invalid response. Check the API endpoint and response format.");
+      }
       if (result.status === "error") throw new Error(result.message || "VPLINK API error");
       const shortUrl = result.shortenedUrl;
-      if (!shortUrl) throw new Error("VPLINK did not return a shortened URL.");
+      if (!shortUrl || !/^https?:\\/\\//i.test(shortUrl)) {
+        throw new Error("VPLINK did not return a valid shortened URL.");
+      }
       window.location.href = shortUrl;
     } catch (error) {
       console.error(error);
