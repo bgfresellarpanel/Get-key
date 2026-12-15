@@ -27,12 +27,12 @@ import { ref, get, set } from "https://www.gstatic.com/firebasejs/11.9.1/firebas
   }
 
   function generateUsername() {
-    return "BGF" + randomText(6, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
+    return "BGF" + randomText(8, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
   }
 
   function generatePassword() {
     return randomText(
-      8,
+      14,
       "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789/&$"
     );
   }
@@ -72,7 +72,7 @@ import { ref, get, set } from "https://www.gstatic.com/firebasejs/11.9.1/firebas
           device: "null",
           rgtime: "null",
           creditUsed: 1,
-          createdBy: "Owner BILAL",
+          createdBy: "Owner Bilal",
           createdByEmail: "null",
           contactLink: "https://t.me/BilalGamingff"
         });
