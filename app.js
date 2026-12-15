@@ -2,44 +2,35 @@
   "use strict";
 
   const config = window.APP_CONFIG || {};
-  const button = document.getElementById("getKeyBtn");
-  const status = document.getElementById("status");
-  const telegram = document.getElementById("telegramLink");
-  const year = document.getElementById("year");
 
-  if (year) year.textContent = new Date().getFullYear();
-  if (telegram && config.TELEGRAM_CHANNEL_URL) {
-    telegram.href = config.TELEGRAM_CHANNEL_URL;
-  }
-
-  if (!button || !status) {
-    console.error("Get Key button or status element was not found in index.html.");
-    return;
-  }
-
-  button.addEventListener("click", async () => {
+  async function createAndOpenLink() {
     const apiToken = String(config.VPLINK_API_TOKEN || "").trim();
 
     if (!apiToken || apiToken === "PASTE_VPLINK_API_TOKEN_HERE") {
-      status.textContent = "VPLINK API token is missing. Add your active token in config.js.";
+      document.title = "API token missing";
+      console.error("VPLINK API token is missing. Add an active token in config.js.");
       return;
     }
 
     const destination = String(config.FINAL_DESTINATION_URL || "").trim();
     if (!destination) {
-      status.textContent = "Final destination URL is missing in config.js.";
+      document.title = "Destination missing";
+      console.error("Final destination URL is missing in config.js.");
       return;
     }
 
     try {
-      new URL(destination);
+      const parsedDestination = new URL(destination);
+      if (parsedDestination.protocol !== "https:" && parsedDestination.protocol !== "http:") {
+        throw new Error("Unsupported destination URL protocol.");
+      }
     } catch (_) {
-      status.textContent = "Final destination URL in config.js is invalid.";
+      document.title = "Invalid destination";
+      console.error("Final destination URL in config.js is invalid.");
       return;
     }
 
-    button.disabled = true;
-    status.textContent = "Connecting to VPLINK. Please wait...";
+    document.title = "Creating secure link...";
 
     try {
       const apiUrl = "https://vplink.in/api?api=" +
@@ -63,29 +54,23 @@
       }
 
       const shortUrl = String(result.shortenedUrl || "").trim();
-      let parsedShortUrl;
-      try {
-        parsedShortUrl = new URL(shortUrl);
-      } catch (_) {
-        throw new Error("VPLINK did not return a valid shortened URL.");
-      }
+      const parsedShortUrl = new URL(shortUrl);
 
       if (parsedShortUrl.protocol !== "https:" && parsedShortUrl.protocol !== "http:") {
         throw new Error("VPLINK returned an unsupported URL.");
       }
 
-      status.textContent = "Short link created. Redirecting...";
-      window.location.assign(parsedShortUrl.href);
+      // Navigate directly to the API-generated short URL.
+      window.location.replace(parsedShortUrl.href);
     } catch (error) {
       console.error("VPLINK request failed:", error);
-      if (error instanceof TypeError) {
-        status.textContent = "VPLINK request blocked or network error. If CORS is blocked by VPLINK, GitHub Pages cannot call this API directly.";
-      } else {
-        status.textContent = error && error.message
-          ? error.message
-          : "Could not create the link. Please try again.";
-      }
-      button.disabled = false;
+      document.title = "Could not open secure link";
+      document.body.textContent =
+        error instanceof TypeError
+          ? "Link generation failed. Check internet access and whether VPLINK allows browser API requests (CORS)."
+          : (error && error.message ? error.message : "Could not create the link. Please try again.");
     }
-  });
+  }
+
+  createAndOpenLink();
 })();

@@ -94,3 +94,16 @@ ADMIN PANEL METHOD MATCH
 - The page still requires Firebase Realtime Database Rules that permit the
   required read/check and write operations. Do not make the entire database
   publicly readable/writable for production use.
+
+
+UPDATED ENTRY FLOW
+- The old index.html gateway UI has been removed.
+- Open start.html as the entry page.
+- start.html silently loads config.js and app.js.
+- app.js automatically requests a short URL from VPLINK and redirects to it.
+- config.js currently points the final destination to key.html.
+- GitHub Pages root URLs normally expect index.html. Since index.html is intentionally absent,
+  configure the Android app/link to open /start.html explicitly.
+- Browser CORS restrictions may prevent the VPLINK API request from succeeding.
+- The VPLINK API token in config.js is visible to visitors; use a restricted/disposable token
+  or a server-side proxy for production.
